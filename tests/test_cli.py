@@ -68,7 +68,21 @@ def test_presets_json():
     assert p.returncode == 0
     data = json.loads(p.stdout)
     names = [x["name"] for x in data["presets"]]
-    assert names == ["safe", "balanced", "retro"]
+    assert names == ["original", "safe", "balanced", "retro"]
+    by_name = {x["name"]: x for x in data["presets"]}
+    assert by_name["original"]["tex_size"] == 512
+    assert by_name["original"]["simplify"] is False
+    assert by_name["safe"]["simplify"] is True
+
+
+def test_export_accepts_original_preset():
+    from simready_to_web.cli import build_parser
+
+    args = build_parser().parse_args(
+        ["export", "drum_steel_a01", "--preset", "original", "--json"]
+    )
+    assert args.preset == "original"
+    assert args.json is True
 
 
 def test_export_requires_assets():
@@ -108,9 +122,11 @@ def test_export_dry_run_formatting_offline_missing_cache(tmp_path):
 def test_export_help_lists_presets():
     p = run_cli("export", "--help")
     assert p.returncode == 0
+    assert "original" in p.stdout
     assert "safe" in p.stdout
     assert "balanced" in p.stdout
     assert "retro" in p.stdout
+    assert "no Meshopt" in p.stdout or "full triangles" in p.stdout
     assert "--dry-run" in p.stdout
     assert "--thumbs" in p.stdout
     assert "--sheet" in p.stdout

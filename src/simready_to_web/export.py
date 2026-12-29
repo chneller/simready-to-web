@@ -122,6 +122,7 @@ def export_one(
         webp = work_dir / f"{asset}_webp.glb"
         opts = simplification_options(preset)
         rec["simplification"] = {
+            "skipped": not preset.simplify,
             "relative_error": opts["error"],
             "lock_borders": opts["lock_borders"],
             "preserve_normals_and_uvs": opts["preserve_normals_and_uvs"],
@@ -131,24 +132,30 @@ def export_one(
         }
 
         env = helpers_node_env()
-        run_cmd(
-            [
-                node_bin(),
-                str(helper_file("simplify.mjs")),
-                str(master),
-                str(simp),
-                json.dumps(opts),
-            ],
-            log=work_dir / f"{asset}_simplify.log",
-            env=env,
-            cwd=helpers_dir(),
-        )
-        rec["safe_tris"] = glb_stats(simp)["tris"]
+        # original (and any simplify=False preset) keeps 100% of master triangles.
+        mesh_src = master
+        if preset.simplify:
+            run_cmd(
+                [
+                    node_bin(),
+                    str(helper_file("simplify.mjs")),
+                    str(master),
+                    str(simp),
+                    json.dumps(opts),
+                ],
+                log=work_dir / f"{asset}_simplify.log",
+                env=env,
+                cwd=helpers_dir(),
+            )
+            mesh_src = simp
+            rec["safe_tris"] = glb_stats(simp)["tris"]
+        else:
+            rec["safe_tris"] = rec["original_tris"]
 
         gt = gltf_transform_bin()
         size = str(preset.tex_size)
         for args in (
-            ["resize", str(simp), str(resized), "--width", size, "--height", size],
+            ["resize", str(mesh_src), str(resized), "--width", size, "--height", size],
             ["webp", str(resized), str(webp), "--quality", str(preset.webp_quality)],
             ["draco", str(webp), str(final), "--method", "edgebreaker"],
         ):

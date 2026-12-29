@@ -80,11 +80,14 @@ Requires **Python 3.10+**, **Blender 4.x** on `PATH` (or `SIMREADY_BLENDER`), **
 
 ## Presets
 
-| Preset | Tex | Meshopt error | Intent |
-|--------|----:|--------------:|--------|
-| `safe` (default) | 256px | 0.008 | Production web / inventory quality |
-| `balanced` | 192px | 0.012 | Smaller files, still readable |
-| `retro` | 128px | 0.020 | PS2-leaning look; LockBorder keeps lids attached |
+Four-step quality ladder (`original` → `safe` → `balanced` → `retro`):
+
+| Preset | Tex | Meshopt | Intent |
+|--------|----:|---------|--------|
+| `original` | 512px | **off** (100% triangles) | Hero props, close-ups, thin lattices |
+| `safe` (default) | 256px | error 0.008 | Production web / inventory quality |
+| `balanced` | 192px | error 0.012 | Smaller files, still readable |
+| `retro` | 128px | error 0.020 | PS2-leaning look; LockBorder keeps lids attached |
 
 <p align="center">
   <img src="docs/assets/can-presets.webp" alt="Apple cider can at Regular, Intermediate, and PS2 preset quality levels" width="100%">
@@ -109,7 +112,7 @@ Instant **offline** search over the bundled **3,285**-asset catalog. No Hugging 
 | Flag | Meaning |
 |------|---------|
 | `--from-file <txt>` | One asset name per line |
-| `--preset safe\|balanced\|retro` | Quality target (default `safe`) |
+| `--preset original\|safe\|balanced\|retro` | Quality ladder (default `safe`) |
 | `--tex-size` / `--webp-quality` | Override texture encode |
 | `--out ./out` | Output root (`glb/`, `report.json`, …) |
 | `--thumbs` | Transparent 256×256 WebP inventory thumbs |
@@ -141,7 +144,7 @@ This repo is designed to be driven by coding agents (Cursor, Claude Code, Codex,
 1. **Selective HF download** — skips `source_assets/`, physics payloads, thumbs, runnables.
 2. **USD manifest** — `usd-core` records each mesh’s world matrix.
 3. **Blender Safe stage** — re-applies transforms (fixes dropped lids/handles/corks), wires materials, exports a master GLB.
-4. **Attribute-aware Meshopt** — preserves normals + UVs; LockBorder protects open edges.
+4. **Attribute-aware Meshopt** — preserves normals + UVs; LockBorder protects open edges. Skipped entirely on `--preset original`.
 5. **gltf-transform** — resize → WebP → Draco.
 6. **Verify** — bounds within 2.5% of master, WebP textures, Draco present.
 7. **Optional** — Three.js r170+ contact sheet + transparent inventory thumbs via Playwright.

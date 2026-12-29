@@ -1,4 +1,4 @@
-"""Named export presets for Safe / Balanced / Retro quality targets."""
+"""Named export presets for Original / Safe / Balanced / Retro quality targets."""
 
 from __future__ import annotations
 
@@ -20,14 +20,32 @@ class Preset:
     normal_weight: float
     uv_weight: float
     description: str
+    simplify: bool = True
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
 
 
+# Ladder: original (full tris) → safe (default) → balanced → retro.
 # Verified Safe defaults match the seed pipeline (error 0.008, 256px WebP).
 # Balanced / Retro lean toward the can multi-angle sheet trade-offs.
 PRESETS: dict[str, Preset] = {
+    "original": Preset(
+        name="original",
+        error=0.0,
+        ratio=1.0,
+        tex_size=512,
+        webp_quality=85,
+        lock_borders=True,
+        preserve_normals_and_uvs=True,
+        normal_weight=1.0,
+        uv_weight=1.0,
+        simplify=False,
+        description=(
+            "Full geometry (no Meshopt). 512px WebP + Draco — hero props, "
+            "close-ups, thin lattices."
+        ),
+    ),
     "safe": Preset(
         name="safe",
         error=0.008,
@@ -66,6 +84,8 @@ PRESETS: dict[str, Preset] = {
     ),
 }
 
+PRESET_ORDER = ("original", "safe", "balanced", "retro")
+
 # Closely layered surfaces (e.g. IBC tank outlet) need a tighter geometric tolerance.
 ASSET_ERROR_OVERRIDES: dict[str, float] = {
     "ibcTank_a02": 0.003,
@@ -73,7 +93,7 @@ ASSET_ERROR_OVERRIDES: dict[str, float] = {
 
 
 def list_presets() -> list[Preset]:
-    return [PRESETS[k] for k in ("safe", "balanced", "retro")]
+    return [PRESETS[k] for k in PRESET_ORDER]
 
 
 def resolve_preset(
@@ -88,7 +108,7 @@ def resolve_preset(
     key = (name or "safe").strip().lower()
     if key not in PRESETS:
         raise ValueError(
-            f"Unknown preset {name!r}. Choose one of: {', '.join(PRESETS)}."
+            f"Unknown preset {name!r}. Choose one of: {', '.join(PRESET_ORDER)}."
         )
     base = PRESETS[key]
     resolved_error = error if error is not None else base.error
@@ -105,6 +125,7 @@ def resolve_preset(
         normal_weight=base.normal_weight,
         uv_weight=base.uv_weight,
         description=base.description,
+        simplify=base.simplify,
     )
 
 
@@ -122,4 +143,5 @@ def simplification_options(preset: Preset) -> dict[str, Any]:
         "flags": flags,
         "preserve_normals_and_uvs": preset.preserve_normals_and_uvs,
         "lock_borders": preset.lock_borders,
+        "simplify": preset.simplify,
     }

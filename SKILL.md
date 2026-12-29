@@ -13,7 +13,7 @@ description: >-
 
 - Searching the offline SimReady catalog (3,285 names)
 - Estimating selective Hugging Face download cost
-- Exporting Safe / Balanced / Retro web GLBs for Three.js
+- Exporting Original / Safe / Balanced / Retro web GLBs for Three.js
 - Rendering inventory thumbnails or batch contact sheets
 
 ## Prerequisites
@@ -52,11 +52,14 @@ simready-to-web export <asset...> --dry-run --json
 simready-to-web export <asset...> --preset safe --out ./out --thumbs --sheet --json
 ```
 
-Presets:
+Presets (ladder: `original` → `safe` → `balanced` → `retro`):
 
+- `original` — 512px WebP, **no Meshopt** (100% triangles); hero / close-up / lattice
 - `safe` — 256px WebP, error 0.008, LockBorder (default)
 - `balanced` — 192px WebP, slightly smaller
 - `retro` — 128px WebP, PS2-leaning
+
+Pick `--preset original` when the user needs full geometry fidelity (thin walls, lattices, inspection). Otherwise default to `safe`.
 
 ## Agent checklist
 

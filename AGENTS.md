@@ -60,7 +60,9 @@ Compares **selective** MB (skips `source_assets/`, etc.) vs **full** tree MB. Do
 simready-to-web export drum_steel_a01 --preset safe --out ./out --thumbs --sheet --json
 ```
 
-Presets: `safe` (default, 256px) · `balanced` (192px) · `retro` (128px).
+Presets (ladder): `original` (512px, no Meshopt) → `safe` (default, 256px) → `balanced` (192px) → `retro` (128px).
+
+Use `--preset original` for hero props, close-up inspection, or thin lattice meshes where every triangle must be kept. It still runs Safe USD transform restoration, 512px WebP, Draco, and GLB verification.
 
 Useful paths after a successful run:
 

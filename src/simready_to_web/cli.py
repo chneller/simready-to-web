@@ -11,7 +11,7 @@ from . import __version__
 from .catalog import catalog_stats, resolve_assets, search
 from .doctor import format_doctor_text, run_doctor
 from .export import build_report, dry_run_batch, ensure_export_tooling, export_one
-from .presets import PRESETS, list_presets
+from .presets import list_presets
 from .render import render_sheet, render_thumbs
 from .tools import ToolingError
 from .util import dump_json, eprint, write_json
@@ -60,8 +60,9 @@ def build_parser() -> argparse.ArgumentParser:
         help="Selective HF download + Safe USD→GLB export",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
-            "Presets:\n"
-            "  safe      256px WebP, error=0.008, lock borders (default)\n"
+            "Presets (ladder: original → safe → balanced → retro):\n"
+            "  original 512px WebP, no Meshopt (full triangles)\n"
+            "  safe     256px WebP, error=0.008, lock borders (default)\n"
             "  balanced 192px WebP, slightly stronger simplification\n"
             "  retro    128px WebP, PS2-leaning decimation\n"
         ),
@@ -70,9 +71,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_exp.add_argument("--from-file", type=Path, help="Text file with one asset name per line")
     p_exp.add_argument(
         "--preset",
-        choices=sorted(PRESETS),
+        choices=["original", "safe", "balanced", "retro"],
         default="safe",
-        help="Quality preset (default: safe)",
+        help="Quality preset: original|safe|balanced|retro (default: safe)",
     )
     p_exp.add_argument("--tex-size", type=int, help="Override texture size (px)")
     p_exp.add_argument("--webp-quality", type=int, help="Override WebP quality 1-100")
