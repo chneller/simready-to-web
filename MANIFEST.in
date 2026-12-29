@@ -1,0 +1,11 @@
+include LICENSE
+include README.md
+include AGENTS.md
+include SKILL.md
+include docs/assets/*
+include docs/benchmark/*
+recursive-include src/simready_to_web/data *
+recursive-include src/simready_to_web/helpers *
+global-exclude __pycache__ *.py[cod] .sheet-report-*.json
+prune src/simready_to_web/helpers/node_modules
+prune src/simready_to_web/helpers/vendor

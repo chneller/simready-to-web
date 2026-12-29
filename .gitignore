@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node helpers
+src/simready_to_web/helpers/node_modules/
+src/simready_to_web/helpers/vendor/
+src/simready_to_web/helpers/.sheet-report-*.json
+package-lock.json
+npm-debug.log*
+
+# Export outputs (never commit NVIDIA assets)
+out/
+**/raw/
+**/originals/
+**/work/
+**/trees/
+*.glb
+*.usd
+*.usda
+*.usdc
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.swp
