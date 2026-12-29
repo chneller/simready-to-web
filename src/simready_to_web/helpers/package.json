@@ -1,0 +1,17 @@
+{
+  "name": "simready-to-web-helpers",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Node helpers for Meshopt simplification, GLB verification, and Three.js sheets",
+  "dependencies": {
+    "@gltf-transform/cli": "^4.1.0",
+    "@gltf-transform/core": "^4.1.0",
+    "@gltf-transform/extensions": "^4.1.0",
+    "@gltf-transform/functions": "^4.1.0",
+    "draco3dgltf": "^1.5.7",
+    "meshoptimizer": "^0.22.0",
+    "playwright": "^1.49.0",
+    "three": "^0.170.0"
+  }
+}

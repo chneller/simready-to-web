@@ -1,0 +1,170 @@
+{
+  "description": "Verified Safe-mode batch of 10 SimReady assets (metadata + totals only; no NVIDIA asset files).",
+  "units": {
+    "selective_download_mb": "1,000,000 bytes",
+    "final_glb_kb": "1,024 bytes",
+    "export_seconds": "download/cache check through final verification"
+  },
+  "items": [
+    {
+      "asset": "tools_jerryCan_c01",
+      "category": "Industrial / supply-chain",
+      "status": "ok",
+      "selective_download_mb": 9.094,
+      "original_tris": 51218,
+      "safe_tris": 5120,
+      "final_glb_kb": 30.7,
+      "export_seconds": 3.783,
+      "simplification": {
+        "relative_error": 0.008,
+        "lock_borders": true,
+        "preserve_normals_and_uvs": true
+      }
+    },
+    {
+      "asset": "fireExtinguisher_abc_a03",
+      "category": "Industrial / supply-chain",
+      "status": "ok",
+      "selective_download_mb": 9.499,
+      "original_tris": 109112,
+      "safe_tris": 20184,
+      "final_glb_kb": 124.6,
+      "export_seconds": 4.59,
+      "simplification": {
+        "relative_error": 0.008,
+        "lock_borders": true,
+        "preserve_normals_and_uvs": true
+      }
+    },
+    {
+      "asset": "ibcTank_a02",
+      "category": "Industrial / supply-chain",
+      "status": "ok",
+      "selective_download_mb": 17.575,
+      "original_tris": 135566,
+      "safe_tris": 36400,
+      "final_glb_kb": 161.5,
+      "export_seconds": 5.233,
+      "simplification": {
+        "relative_error": 0.003,
+        "lock_borders": true,
+        "preserve_normals_and_uvs": true
+      }
+    },
+    {
+      "asset": "bucket_utility_red_a01",
+      "category": "Logistics / containers",
+      "status": "ok",
+      "selective_download_mb": 3.808,
+      "original_tris": 14990,
+      "safe_tris": 4124,
+      "final_glb_kb": 26.4,
+      "export_seconds": 2.644,
+      "simplification": {
+        "relative_error": 0.008,
+        "lock_borders": true,
+        "preserve_normals_and_uvs": true
+      }
+    },
+    {
+      "asset": "pallet_a01",
+      "category": "Logistics / containers",
+      "status": "ok",
+      "selective_download_mb": 13.063,
+      "original_tris": 2052,
+      "safe_tris": 1596,
+      "final_glb_kb": 26.5,
+      "export_seconds": 2.772,
+      "simplification": {
+        "relative_error": 0.008,
+        "lock_borders": true,
+        "preserve_normals_and_uvs": true
+      }
+    },
+    {
+      "asset": "powerTool_drill_b01",
+      "category": "Tools / equipment",
+      "status": "ok",
+      "selective_download_mb": 53.864,
+      "original_tris": 153377,
+      "safe_tris": 28469,
+      "final_glb_kb": 178.3,
+      "export_seconds": 7.144,
+      "simplification": {
+        "relative_error": 0.008,
+        "lock_borders": true,
+        "preserve_normals_and_uvs": true
+      }
+    },
+    {
+      "asset": "tool_hammer_a01",
+      "category": "Tools / equipment",
+      "status": "ok",
+      "selective_download_mb": 20.059,
+      "original_tris": 50664,
+      "safe_tris": 5066,
+      "final_glb_kb": 60.4,
+      "export_seconds": 4.149,
+      "simplification": {
+        "relative_error": 0.008,
+        "lock_borders": true,
+        "preserve_normals_and_uvs": true
+      }
+    },
+    {
+      "asset": "safety_firstAidKit_pouch_tactical_a01",
+      "category": "Medical / lab / sci-fi",
+      "status": "ok",
+      "selective_download_mb": 85.284,
+      "original_tris": 37416,
+      "safe_tris": 6114,
+      "final_glb_kb": 64.6,
+      "export_seconds": 15.001,
+      "simplification": {
+        "relative_error": 0.008,
+        "lock_borders": true,
+        "preserve_normals_and_uvs": true
+      }
+    },
+    {
+      "asset": "container_vial_glass_a01",
+      "category": "Medical / lab / sci-fi",
+      "status": "ok",
+      "selective_download_mb": 31.896,
+      "original_tris": 6272,
+      "safe_tris": 2016,
+      "final_glb_kb": 29.6,
+      "export_seconds": 5.243,
+      "simplification": {
+        "relative_error": 0.008,
+        "lock_borders": true,
+        "preserve_normals_and_uvs": true
+      }
+    },
+    {
+      "asset": "computer_monitor_office_a01",
+      "category": "Medical / lab / sci-fi (electronics)",
+      "status": "ok",
+      "selective_download_mb": 9.558,
+      "original_tris": 10867,
+      "safe_tris": 3693,
+      "final_glb_kb": 44,
+      "export_seconds": 3.032,
+      "simplification": {
+        "relative_error": 0.008,
+        "lock_borders": true,
+        "preserve_normals_and_uvs": true
+      }
+    }
+  ],
+  "totals": {
+    "selective_download_bytes": 253699771,
+    "selective_download_mb": 253.7,
+    "original_tris": 571534,
+    "safe_tris": 112782,
+    "final_glb_bytes": 764548,
+    "final_glb_kb": 746.6,
+    "average_final_glb_kb": 74.7,
+    "export_seconds": 53.591
+  }
+}

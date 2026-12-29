@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "simready-to-web"
+version = "0.1.0"
+description = "Turn NVIDIA SimReady USD robotics assets into compact, production-ready Three.js GLBs."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Christian Neller" }]
+requires-python = ">=3.10"
+keywords = ["simready", "usd", "glb", "gltf", "three.js", "nvidia", "robotics"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Multimedia :: Graphics :: 3D Modeling",
+]
+dependencies = []
+
+[project.optional-dependencies]
+usd = ["usd-core>=24.11"]
+dev = ["pytest>=7.4", "usd-core>=24.11"]
+
+[project.scripts]
+simready-to-web = "simready_to_web.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/chneller/simready-to-web"
+Repository = "https://github.com/chneller/simready-to-web"
+Issues = "https://github.com/chneller/simready-to-web/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+simready_to_web = [
+  "data/*",
+  "helpers/*",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

@@ -1,0 +1,181 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>simready-to-web sheet</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10151c;color:#f0f4fa;font:14px ui-sans-serif,system-ui,sans-serif;width:2200px;padding:24px}
+h1{font-size:22px;margin:0 0 6px;font-weight:650}
+p{color:#a7b5c6;margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.tile{background:#1b232d;border:1px solid #35404c;border-radius:10px;overflow:hidden}
+.title{padding:12px 14px 4px;font-weight:650;font-size:15px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere;color:#d7e0ea}
+.stat{padding:2px 14px 12px;font-size:14px;color:#b9c7d6}
+.views{display:flex}
+.view{width:100%;height:360px;object-fit:contain;background:transparent}
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three/build/three.module.js",
+    "three/addons/": "./vendor/three/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<h1 id="heading">SimReady · safe exports</h1>
+<p id="description">Three.js · 3/4 view · WebP + Draco</p>
+<div class="grid" id="grid"></div>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
+
+const params = new URLSearchParams(location.search);
+const reportUrl = params.get('report') || './report.json';
+const glbPrefix = params.get('glbPrefix') || './';
+const title = params.get('title');
+if (title) heading.textContent = title;
+
+const report = await (await fetch(reportUrl)).json();
+const loader = new GLTFLoader();
+const draco = new DRACOLoader();
+draco.setDecoderPath('./vendor/three/examples/jsm/libs/draco/gltf/');
+loader.setDRACOLoader(draco);
+
+const RW = 420, RH = 360;
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true, preserveDrawingBuffer:true});
+renderer.setSize(RW, RH);
+const environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+
+async function capture(url) {
+  const gltf = await loader.loadAsync(url);
+  const root = gltf.scene;
+  const box = new THREE.Box3().setFromObject(root);
+  const center = box.getCenter(new THREE.Vector3());
+  const size = box.getSize(new THREE.Vector3());
+  const d = Math.max(size.x, size.y, size.z) || 1;
+  root.position.sub(center);
+  const scene = new THREE.Scene();
+  scene.environment = environment;
+  scene.environmentIntensity = 0.45;
+  scene.add(root);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x768292, 0.65));
+  const key = new THREE.DirectionalLight(0xffffff, 2.0);
+  key.position.set(3, 5, 4);
+  scene.add(key);
+  const fill = new THREE.DirectionalLight(0xffffff, 0.7);
+  fill.position.set(-3, 2, -4);
+  scene.add(fill);
+  const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, d / 1000, d * 100);
+  cam.position.set(2, 1.4, 2.3).normalize().multiplyScalar(d * 4);
+  cam.lookAt(0, 0, 0);
+  cam.updateMatrixWorld();
+  const projected = new THREE.Box3();
+  for (const x of [box.min.x, box.max.x])
+    for (const y of [box.min.y, box.max.y])
+      for (const z of [box.min.z, box.max.z])
+        projected.expandByPoint(
+          new THREE.Vector3(x - center.x, y - center.y, z - center.z).applyMatrix4(cam.matrixWorldInverse)
+        );
+  const width = projected.max.x - projected.min.x;
+  const height = projected.max.y - projected.min.y;
+  const half = Math.max(height / 2, width / 2 / (RW / RH)) * 1.2;
+  const pc = projected.getCenter(new THREE.Vector3());
+  cam.left = pc.x - half * RW / RH;
+  cam.right = pc.x + half * RW / RH;
+  cam.top = pc.y + half;
+  cam.bottom = pc.y - half;
+  cam.updateProjectionMatrix();
+  renderer.setClearColor(0x000000, 0);
+  renderer.render(scene, cam);
+  return renderer.domElement.toDataURL('image/png');
+}
+
+async function captureThumb(url, size) {
+  const gltf = await loader.loadAsync(url);
+  const root = gltf.scene;
+  const box = new THREE.Box3().setFromObject(root);
+  const center = box.getCenter(new THREE.Vector3());
+  const size3 = box.getSize(new THREE.Vector3());
+  const d = Math.max(size3.x, size3.y, size3.z) || 1;
+  root.position.sub(center);
+  const scene = new THREE.Scene();
+  scene.environment = environment;
+  scene.environmentIntensity = 0.45;
+  scene.add(root);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x768292, 0.65));
+  const key = new THREE.DirectionalLight(0xffffff, 2.0);
+  key.position.set(3, 5, 4);
+  scene.add(key);
+  renderer.setSize(size, size);
+  renderer.setClearColor(0x000000, 0);
+  const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, d / 1000, d * 100);
+  cam.position.set(2, 1.4, 2.3).normalize().multiplyScalar(d * 4);
+  cam.lookAt(0, 0, 0);
+  cam.updateMatrixWorld();
+  const projected = new THREE.Box3();
+  for (const x of [box.min.x, box.max.x])
+    for (const y of [box.min.y, box.max.y])
+      for (const z of [box.min.z, box.max.z])
+        projected.expandByPoint(
+          new THREE.Vector3(x - center.x, y - center.y, z - center.z).applyMatrix4(cam.matrixWorldInverse)
+        );
+  const width = projected.max.x - projected.min.x;
+  const height = projected.max.y - projected.min.y;
+  const half = Math.max(height / 2, width / 2) * 1.15;
+  const pc = projected.getCenter(new THREE.Vector3());
+  cam.left = pc.x - half; cam.right = pc.x + half;
+  cam.top = pc.y + half; cam.bottom = pc.y - half;
+  cam.updateProjectionMatrix();
+  renderer.render(scene, cam);
+  return renderer.domElement.toDataURL('image/webp', 0.92);
+}
+
+window.__captureThumb = captureThumb;
+
+for (const r of (report.items || [])) {
+  const tile = document.createElement('div');
+  tile.className = 'tile';
+  const titleEl = document.createElement('div');
+  titleEl.className = 'title';
+  titleEl.textContent = r.asset;
+  tile.append(titleEl);
+  const views = document.createElement('div');
+  views.className = 'views';
+  tile.append(views);
+  if (r.status === 'ok') {
+    const url = r.output
+      ? (r.output.startsWith('http') || r.output.startsWith('/') ? r.output : (glbPrefix + encodeURIComponent(r.output.split('/').pop())))
+      : (glbPrefix + encodeURIComponent(r.asset + '_safe.glb'));
+    // Prefer explicit file name from report when present
+    let fileUrl = url;
+    if (r.output) {
+      const name = r.output.split(/[\\/]/).pop();
+      fileUrl = glbPrefix + encodeURIComponent(name);
+    }
+    const img = document.createElement('img');
+    img.className = 'view';
+    img.src = await capture(fileUrl);
+    views.append(img);
+  }
+  const stat = document.createElement('div');
+  stat.className = 'stat';
+  const tris = r.safe_tris ?? r.tris;
+  const kb = r.final_glb_kb ?? (r.final_glb_bytes ? (r.final_glb_bytes / 1024).toFixed(1) : null);
+  stat.textContent = r.status === 'ok'
+    ? `${Number(tris).toLocaleString()} triangles · ${kb} KB`
+    : 'EXPORT FAILED';
+  tile.append(stat);
+  grid.append(tile);
+}
+await Promise.all([...document.images].map((i) => i.decode().catch(() => {})));
+window.__done = true;
+</script>
+</body>
+</html>
